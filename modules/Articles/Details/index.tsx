@@ -12,6 +12,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Bookmark,
+  Check,
   CheckCircle2,
   ChevronDown,
   Clock,
@@ -203,7 +204,7 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
 
   // Filter out current article for sidebar and footer recommendations
   const otherArticles = (moreArticlesResponse?.data || []).filter((a) => a.id !== article.id);
-  const sidebarArticles = otherArticles.slice(0, 4);
+  const sidebarArticles = otherArticles.slice(0, 5);
   const footerArticles = otherArticles.slice(0, 3);
 
   return (
@@ -357,22 +358,44 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
               </figcaption>
             </figure>
 
-            {/* Key Takeaways Editorial Callout Box */}
+            {/* Highlights / Key Takeaways Section */}
             {keyTakeaways.length > 0 && (
-              <aside className="my-8 rounded-2xl border-l-4 border-blue-600 bg-slate-50/80 p-5 sm:p-6">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 mb-3 flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-blue-600" />
-                  <span>{t("keyTakeaways") || "Key Takeaways"}</span>
-                </h3>
-                <ul className="space-y-2">
+              <div className="my-9 rounded-2xl border border-slate-100 bg-slate-50/70 p-6 sm:p-7 shadow-xs">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-white shadow-xs">
+                      <Sparkles className="h-3.5 w-3.5" />
+                    </div>
+                    <h3 className="text-base font-bold text-slate-900 tracking-tight">
+                      {t("keyTakeaways") || "Poin-Poin Penting"}
+                    </h3>
+                  </div>
+                  <span className="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-100/60 px-2.5 py-1 rounded-lg">
+                    Highlights
+                  </span>
+                </div>
+
+                <div
+                  className={cn(
+                    "grid gap-3",
+                    keyTakeaways.length > 1 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"
+                  )}
+                >
                   {keyTakeaways.map((point, idx) => (
-                    <li key={idx} className="flex items-start gap-2 text-sm text-slate-700 leading-relaxed">
-                      <span className="h-1.5 w-1.5 rounded-full bg-blue-600 mt-2 shrink-0" />
-                      <span>{point}</span>
-                    </li>
+                    <div
+                      key={idx}
+                      className="flex items-start gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-2xs transition-colors hover:border-slate-200"
+                    >
+                      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600 border border-blue-100/60 mt-0.5">
+                        <Check className="h-3.5 w-3.5 stroke-[3]" />
+                      </div>
+                      <span className="text-xs sm:text-[13px] font-medium text-slate-700 leading-relaxed">
+                        {point}
+                      </span>
+                    </div>
                   ))}
-                </ul>
-              </aside>
+                </div>
+              </div>
             )}
 
             {/* Medium Editorial Body Typography */}
@@ -534,32 +557,7 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
           </article>
 
           {/* ─── Right Column: Sticky Sidebar with "More Articles" (Medium Style) ─── */}
-          <aside className="hidden lg:block w-[320px] xl:w-[360px] shrink-0 sticky top-32 lg:top-36 space-y-8 pl-8 border-l border-slate-150">
-            {/* Author Sidebar Mini Card */}
-            <div className="space-y-3 pb-6 border-b border-slate-150">
-              <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-700 font-bold border border-blue-100">
-                  <UserIcon className="h-5 w-5" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-slate-900">{authorName}</h4>
-                  <p className="text-[11px] text-slate-400">PacificTravelindo Editorial</p>
-                </div>
-              </div>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                Expert tips, curated travel stories, and local destination insights for curious travelers.
-              </p>
-              <div className="pt-1">
-                <Link
-                  href={`/${locale}/articles`}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 transition-colors"
-                >
-                  <span>Explore all articles</span>
-                  <ArrowRight className="h-3 w-3" />
-                </Link>
-              </div>
-            </div>
-
+          <aside className="hidden lg:block w-[320px] xl:w-[360px] shrink-0 sticky top-32 lg:top-36 space-y-7 pl-8 border-l border-slate-150">
             {/* More Articles List Widget */}
             <div className="space-y-4">
               <div className="flex items-center justify-between">
