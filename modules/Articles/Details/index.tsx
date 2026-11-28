@@ -62,11 +62,41 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
     article?.translations?.find((tr) => tr.language_code === locale) ||
     article?.translations?.[0];
 
-  // Record view once loaded
+  // Anti-spam view recording:
+  // 1. Deduplicate by 12 hours per article in browser localStorage
+  // 2. Require dwell time (user must be on the article for at least 4 seconds)
+  // 3. Ensure document is active and visible (not a hidden tab or crawler)
   useEffect(() => {
-    if (article?.id) {
-      recordView(article.id).catch(() => {});
+    if (!article?.id || typeof window === "undefined") return;
+
+    const storageKey = `pt_art_view_${article.id}`;
+    const TWELVE_HOURS = 12 * 60 * 60 * 1000;
+
+    try {
+      const lastRecorded = localStorage.getItem(storageKey);
+      if (lastRecorded && Date.now() - Number(lastRecorded) < TWELVE_HOURS) {
+        return; // Already viewed recently in this browser
+      }
+    } catch {
+      // ignore storage errors
     }
+
+    const timer = setTimeout(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+        return;
+      }
+
+      recordView(article.id)
+        .unwrap()
+        .then(() => {
+          try {
+            localStorage.setItem(storageKey, String(Date.now()));
+          } catch {}
+        })
+        .catch(() => {});
+    }, 4000);
+
+    return () => clearTimeout(timer);
   }, [article?.id, recordView]);
 
   // Synchronize URL if the active translation has a localized slug different from current URL slug
