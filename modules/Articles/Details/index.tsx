@@ -146,7 +146,7 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-white pt-28 pb-20">
+      <div className="min-h-screen bg-white pt-32 sm:pt-36 md:pt-40 pb-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row gap-12 justify-between">
             <div className="w-full lg:max-w-[780px] space-y-6 flex-1">
@@ -179,7 +179,7 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
 
   if (isError || !article) {
     return (
-      <div className="min-h-screen bg-white pt-32 pb-24 flex flex-col items-center justify-center px-4 text-center">
+      <div className="min-h-screen bg-white pt-36 sm:pt-40 pb-24 flex flex-col items-center justify-center px-4 text-center">
         <div className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-slate-600 mb-4">
           <HelpCircle className="h-8 w-8" />
         </div>
@@ -207,7 +207,7 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
   const footerArticles = otherArticles.slice(0, 3);
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 pt-24 sm:pt-28 pb-20">
+    <div className="min-h-screen bg-white text-slate-900 pt-32 sm:pt-36 md:pt-40 pb-24">
       {/* 2-Column Responsive Container (Expanded Width) */}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col lg:flex-row lg:gap-10 xl:gap-14 justify-between items-start">
@@ -534,7 +534,7 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
           </article>
 
           {/* ─── Right Column: Sticky Sidebar with "More Articles" (Medium Style) ─── */}
-          <aside className="hidden lg:block w-[320px] xl:w-[360px] shrink-0 sticky top-28 space-y-8 pl-8 border-l border-slate-150">
+          <aside className="hidden lg:block w-[320px] xl:w-[360px] shrink-0 sticky top-32 lg:top-36 space-y-8 pl-8 border-l border-slate-150">
             {/* Author Sidebar Mini Card */}
             <div className="space-y-3 pb-6 border-b border-slate-150">
               <div className="flex items-center gap-3">
