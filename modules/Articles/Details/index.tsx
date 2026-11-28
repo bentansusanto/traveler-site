@@ -13,15 +13,11 @@ import {
   ArrowRight,
   Bookmark,
   Check,
-  CheckCircle2,
   ChevronDown,
   Clock,
-  Copy,
   Eye,
   Heart,
   HelpCircle,
-  MessageCircle,
-  Newspaper,
   Share2,
   Sparkles,
   TrendingUp,
@@ -106,26 +102,21 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
         }
       );
 
-  const handleCopyLink = () => {
+  const handleShare = async () => {
     if (typeof window !== "undefined") {
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title,
+            url: window.location.href
+          });
+          return;
+        } catch {
+          // ignore share cancel/dismiss
+        }
+      }
       navigator.clipboard.writeText(window.location.href);
       toast.success(t("linkCopied") || "Link copied to clipboard!");
-    }
-  };
-
-  const shareOnWhatsApp = () => {
-    if (typeof window !== "undefined") {
-      const url = encodeURIComponent(window.location.href);
-      const text = encodeURIComponent(title);
-      window.open(`https://api.whatsapp.com/send?text=${text}%20${url}`, "_blank");
-    }
-  };
-
-  const shareOnTwitter = () => {
-    if (typeof window !== "undefined") {
-      const url = encodeURIComponent(window.location.href);
-      const text = encodeURIComponent(title);
-      window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, "_blank");
     }
   };
 
@@ -275,68 +266,41 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
                   </div>
                 </div>
               </div>
-
-              {/* Quick Bookmark action */}
-              <button
-                type="button"
-                onClick={handleBookmark}
-                title={isBookmarked ? "Saved" : "Save article"}
-                className={cn(
-                  "flex h-9 w-9 items-center justify-center rounded-full transition-colors cursor-pointer",
-                  isBookmarked
-                    ? "text-blue-600 bg-blue-50"
-                    : "text-slate-400 hover:text-slate-800 hover:bg-slate-100"
-                )}
-              >
-                <Bookmark className={cn("h-4 w-4", isBookmarked && "fill-current")} />
-              </button>
             </div>
 
-            {/* Medium Interaction & Share Bar (Top) */}
+            {/* Interaction & Share Bar (Top) */}
             <div className="flex items-center justify-between py-3 border-y border-slate-150 mb-8 text-xs text-slate-500">
-              <div className="flex items-center gap-5">
+              <button
+                type="button"
+                onClick={handleLike}
+                className={cn(
+                  "inline-flex items-center gap-1.5 font-medium transition-colors cursor-pointer",
+                  hasLiked ? "text-rose-600" : "hover:text-slate-900"
+                )}
+              >
+                <Heart className={cn("h-4 w-4", hasLiked && "fill-current")} />
+                <span>{likesCount}</span>
+              </button>
+
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={handleLike}
+                  onClick={handleShare}
+                  title="Share"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+                >
+                  <Share2 className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleBookmark}
+                  title={isBookmarked ? "Saved" : "Save article"}
                   className={cn(
-                    "inline-flex items-center gap-1.5 font-medium transition-colors cursor-pointer",
-                    hasLiked ? "text-rose-600" : "hover:text-slate-900"
+                    "flex h-8 w-8 items-center justify-center rounded-full transition-colors cursor-pointer hover:bg-slate-100",
+                    isBookmarked ? "text-blue-600 bg-blue-50" : "text-slate-500 hover:text-slate-900"
                   )}
                 >
-                  <Heart className={cn("h-4 w-4", hasLiked && "fill-current")} />
-                  <span>{likesCount}</span>
-                </button>
-
-                <span className="inline-flex items-center gap-1.5 font-medium text-slate-400">
-                  <MessageCircle className="h-4 w-4" />
-                  <span>Discussion</span>
-                </span>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={handleCopyLink}
-                  title="Copy Link"
-                  className="p-1.5 text-slate-500 hover:text-slate-900 transition-colors cursor-pointer rounded-md hover:bg-slate-100"
-                >
-                  <Copy className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={shareOnWhatsApp}
-                  title="Share via WhatsApp"
-                  className="p-1.5 text-slate-500 hover:text-emerald-600 transition-colors cursor-pointer rounded-md hover:bg-slate-100 text-xs font-bold"
-                >
-                  WA
-                </button>
-                <button
-                  type="button"
-                  onClick={shareOnTwitter}
-                  title="Share on X / Twitter"
-                  className="p-1.5 text-slate-500 hover:text-slate-900 transition-colors cursor-pointer rounded-md hover:bg-slate-100 text-xs font-bold"
-                >
-                  𝕏
+                  <Bookmark className={cn("h-4 w-4", isBookmarked && "fill-current")} />
                 </button>
               </div>
             </div>
@@ -448,91 +412,56 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
               </section>
             )}
 
-            {/* Medium-style Article Topic Tags */}
+            {/* Article Topic Tags */}
             {tags.length > 0 && (
-              <div className="mt-12 pt-6 border-t border-slate-150">
-                <div className="flex flex-wrap gap-2">
-                  {tags.map((tag, idx) => (
-                    <span
-                      key={idx}
-                      className="rounded-full bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 text-xs font-medium text-slate-700 transition-colors cursor-pointer"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {tags.map((tag, idx) => (
+                  <span
+                    key={idx}
+                    className="rounded-full bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 text-xs font-medium text-slate-700 transition-colors cursor-pointer"
+                  >
+                    {tag}
+                  </span>
+                ))}
               </div>
             )}
 
-            {/* Medium Interaction & Share Bar (Bottom) */}
+            {/* Interaction & Share Bar (Bottom) */}
             <div className="flex items-center justify-between py-4 my-8 border-y border-slate-150 text-xs text-slate-500">
-              <div className="flex items-center gap-5">
-                <button
-                  type="button"
-                  onClick={handleLike}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 font-medium transition-colors cursor-pointer",
-                    hasLiked ? "text-rose-600" : "hover:text-slate-900"
-                  )}
-                >
-                  <Heart className={cn("h-4 w-4", hasLiked && "fill-current")} />
-                  <span>{likesCount} claps</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={handleLike}
+                className={cn(
+                  "inline-flex items-center gap-1.5 font-medium transition-colors cursor-pointer",
+                  hasLiked ? "text-rose-600" : "hover:text-slate-900"
+                )}
+              >
+                <Heart className={cn("h-4 w-4", hasLiked && "fill-current")} />
+                <span>{likesCount} claps</span>
+              </button>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={handleCopyLink}
-                  title="Copy Link"
-                  className="p-1.5 text-slate-500 hover:text-slate-900 transition-colors cursor-pointer rounded-md hover:bg-slate-100"
+                  onClick={handleShare}
+                  title="Share"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
                 >
-                  <Copy className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={shareOnWhatsApp}
-                  title="Share via WhatsApp"
-                  className="p-1.5 text-slate-500 hover:text-emerald-600 transition-colors cursor-pointer rounded-md hover:bg-slate-100 text-xs font-bold"
-                >
-                  WA
-                </button>
-                <button
-                  type="button"
-                  onClick={shareOnTwitter}
-                  title="Share on X / Twitter"
-                  className="p-1.5 text-slate-500 hover:text-slate-900 transition-colors cursor-pointer rounded-md hover:bg-slate-100 text-xs font-bold"
-                >
-                  𝕏
+                  <Share2 className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   onClick={handleBookmark}
                   title={isBookmarked ? "Saved" : "Save story"}
-                  className="p-1.5 text-slate-500 hover:text-slate-900 transition-colors cursor-pointer rounded-md hover:bg-slate-100"
+                  className={cn(
+                    "flex h-8 w-8 items-center justify-center rounded-full transition-colors cursor-pointer hover:bg-slate-100",
+                    isBookmarked ? "text-blue-600 bg-blue-50" : "text-slate-500 hover:text-slate-900"
+                  )}
                 >
                   <Bookmark className={cn("h-4 w-4", isBookmarked && "fill-current text-blue-600")} />
                 </button>
               </div>
             </div>
-
-            {/* Medium-style Author Bio Card */}
-            <section className="my-10 rounded-2xl bg-slate-50 p-6 sm:p-7 border border-slate-150 flex flex-col sm:flex-row items-start gap-4 sm:gap-5">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white text-slate-800 font-bold border border-slate-200 shadow-2xs">
-                <UserIcon className="h-7 w-7 text-slate-600" />
-              </div>
-              <div className="flex-1 space-y-2">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-base font-bold text-slate-900">{authorName}</h3>
-                  <span className="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer">
-                    Follow author
-                  </span>
-                </div>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  Official travel consultant and editorial writer at PacificTravelindo. Sharing in-depth itineraries, destination breakdowns, and practical guidance for unforgettable journeys worldwide.
-                </p>
-              </div>
-            </section>
 
             {/* Editorial CTA Box (Seamless) */}
             {ctaLabel && ctaUrl && (
