@@ -130,3 +130,128 @@
     scrollbar-width: none;
   }
 }
+
+/* ─── Editorial Article Content (Exact travel-admin RichTextEditor styling) ─── */
+.article-content h1,
+.article-body h1 {
+  display: block !important;
+  font-size: 2rem !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+  color: #0f172a !important;
+  margin-top: 2rem !important;
+  margin-bottom: 0.85rem !important;
+  letter-spacing: -0.025em !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  padding-bottom: 0.5rem !important;
+}
+
+.article-content h2,
+.article-body h2 {
+  display: block !important;
+  font-size: 1.625rem !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  color: #0f172a !important;
+  margin-top: 2rem !important;
+  margin-bottom: 0.75rem !important;
+  letter-spacing: -0.02em !important;
+}
+
+.article-content h3,
+.article-body h3 {
+  display: block !important;
+  font-size: 1.3rem !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  color: #1e293b !important;
+  margin-top: 1.5rem !important;
+  margin-bottom: 0.6rem !important;
+}
+
+.article-content p,
+.article-body p {
+  margin-top: 0 !important;
+  margin-bottom: 1.15rem !important;
+  font-size: 1.0625rem !important;
+  line-height: 1.8 !important;
+  color: #334155 !important;
+}
+
+.article-content blockquote,
+.article-body blockquote {
+  display: block !important;
+  border-left: 4px solid #2563eb !important;
+  padding: 0.85rem 1.25rem !important;
+  margin: 1.5rem 0 !important;
+  font-style: italic !important;
+  font-size: 1.0625rem !important;
+  line-height: 1.75 !important;
+  color: #475569 !important;
+  background-color: #f8fafc !important;
+  border-radius: 0 0.75rem 0.75rem 0 !important;
+}
+
+.article-content blockquote p,
+.article-body blockquote p {
+  margin: 0 !important;
+  color: inherit !important;
+  font-style: inherit !important;
+}
+
+.article-content ul,
+.article-body ul {
+  display: block !important;
+  list-style-type: disc !important;
+  margin: 1rem 0 1.25rem !important;
+  padding-left: 1.75rem !important;
+}
+
+.article-content ol,
+.article-body ol {
+  display: block !important;
+  list-style-type: decimal !important;
+  margin: 1rem 0 1.25rem !important;
+  padding-left: 1.75rem !important;
+}
+
+.article-content li,
+.article-body li {
+  display: list-item !important;
+  margin: 0.35rem 0 !important;
+  padding-left: 0.25rem !important;
+  line-height: 1.75 !important;
+  color: #334155 !important;
+}
+
+.article-content strong,
+.article-content b,
+.article-body strong,
+.article-body b {
+  font-weight: 700 !important;
+  color: #0f172a !important;
+}
+
+.article-content em,
+.article-content i,
+.article-body em,
+.article-body i {
+  font-style: italic !important;
+}
+
+.article-content a,
+.article-body a {
+  color: #2563eb !important;
+  text-decoration: underline !important;
+}
+
+.article-content img,
+.article-body img {
+  display: block !important;
+  max-width: 100% !important;
+  height: auto !important;
+  border-radius: 1rem !important;
+  margin: 2rem auto !important;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1) !important;
+}
+

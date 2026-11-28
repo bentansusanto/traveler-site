@@ -1,6 +1,6 @@
 /**
- * Utility to convert Markdown content (as saved by rich-text editors such as MDXEditor)
- * into semantic, styled HTML for the article detail page.
+ * Utility to convert Markdown or structured article text (as authored in travel-admin's rich-text editor)
+ * into semantic, beautifully styled HTML that matches travel-admin's exact styling.
  */
 
 export function parseMarkdownToHtml(md: string): string {
@@ -14,7 +14,7 @@ export function parseMarkdownToHtml(md: string): string {
     text = text.replace(/\\n/g, "\n");
   }
 
-  // 2. Unescape editor backslash escapes for common markdown formatting
+  // 2. Unescape editor backslash escapes
   text = text.replace(/\\\*/g, "*");
   text = text.replace(/\\_/g, "_");
   text = text.replace(/\\#/g, "#");
@@ -31,19 +31,25 @@ export function parseMarkdownToHtml(md: string): string {
       // Images: ![alt](url)
       .replace(
         /!\[([^\]]*)\]\(([^)]+)\)/g,
-        '<img src="$2" alt="$1" class="rounded-xl my-6 mx-auto shadow-sm max-w-full h-auto" loading="lazy" />'
+        '<img src="$2" alt="$1" class="rounded-2xl my-8 mx-auto shadow-sm max-w-full h-auto object-cover" loading="lazy" />'
       )
       // Links: [text](url)
       .replace(
         /\[([^\]]+)\]\(([^)]+)\)/g,
-        '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline hover:text-blue-800">$1</a>'
+        '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline font-medium hover:text-blue-800">$1</a>'
       )
       // Bold + Italic: ***text*** or ___text___
-      .replace(/(\*\*\*|___)(.*?)\1/g, "<strong><em>$2</em></strong>")
+      .replace(
+        /(\*\*\*|___)(.*?)\1/g,
+        '<strong class="font-bold text-slate-950"><em>$2</em></strong>'
+      )
       // Bold: **text** or __text__
-      .replace(/(\*\*|__)(.*?)\1/g, "<strong>$2</strong>")
+      .replace(
+        /(\*\*|__)(.*?)\1/g,
+        '<strong class="font-bold text-slate-950">$2</strong>'
+      )
       // Italic: *text* or _text_
-      .replace(/(\*|_)(.*?)\1/g, "<em>$2</em>")
+      .replace(/(\*|_)(.*?)\1/g, '<em class="italic">$2</em>')
       // Strikethrough: ~~text~~
       .replace(/~~(.*?)~~/g, "<del>$1</del>")
       // Inline code: `code`
@@ -79,71 +85,103 @@ export function parseMarkdownToHtml(md: string): string {
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
       result.push(
-        `<pre class="overflow-x-auto rounded-xl bg-slate-900 p-4 text-sm text-slate-100"><code class="language-${lang}">${escapedCode}</code></pre>`
+        `<pre class="overflow-x-auto rounded-xl bg-slate-900 p-4 text-sm text-slate-100 my-6"><code class="language-${lang}">${escapedCode}</code></pre>`
       );
       continue;
     }
 
-    // Headings: #, ##, ###, ####, #####, ######
+    // Explicit Headings: #, ##, ###, ####, #####, ######
     const headingMatch = trimmed.match(/^(#{1,6})\s+(.+)$/);
     if (headingMatch) {
       const level = headingMatch[1].length;
       const headingContent = inlineFormat(headingMatch[2]);
-      // Use h2 for level 1 & 2 to avoid duplicate H1 on detail page
-      const tag = level <= 2 ? "h2" : `h${level}`;
-      result.push(`<${tag}>${headingContent}</${tag}>`);
+      if (level <= 2) {
+        result.push(
+          `<h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 mt-10 mb-4">${headingContent}</h2>`
+        );
+      } else {
+        result.push(
+          `<h3 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mt-8 mb-3">${headingContent}</h3>`
+        );
+      }
       i++;
       continue;
     }
 
     // Horizontal Rule: --- or *** or ___
     if (/^(\-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
-      result.push("<hr />");
+      result.push('<hr class="my-8 border-slate-200" />');
       i++;
       continue;
     }
 
-    // Blockquote: > text
-    if (trimmed.startsWith(">")) {
-      const quoteLines: string[] = [];
-      while (i < lines.length) {
-        const currentTrim = lines[i].trim();
-        if (currentTrim.startsWith(">")) {
-          quoteLines.push(currentTrim.replace(/^>\s?/, ""));
-          i++;
-        } else if (
-          currentTrim !== "" &&
-          !currentTrim.match(/^#{1,6}\s+/) &&
-          !/^[\*\-\+]\s+/.test(currentTrim) &&
-          !/^\d+\.\s+/.test(currentTrim) &&
-          !currentTrim.startsWith("```")
-        ) {
-          quoteLines.push(currentTrim);
-          i++;
-        } else {
-          break;
-        }
-      }
-      const quoteContent = quoteLines.map((l) => inlineFormat(l)).join("<br />");
-      result.push(`<blockquote><p>${quoteContent}</p></blockquote>`);
+    // Standalone Image: ![alt](url) or <img ... />
+    if (trimmed.startsWith("![") && trimmed.endsWith(")")) {
+      result.push(inlineFormat(trimmed));
+      i++;
+      continue;
+    }
+    if (trimmed.startsWith("<img") && trimmed.endsWith(">")) {
+      result.push(trimmed);
+      i++;
       continue;
     }
 
-    // Unordered List: * or - or +
-    if (/^[\*\-\+]\s+/.test(trimmed)) {
+    // Explicit Blockquote (> text) OR Quote Heuristic (starts and ends with quotation mark / citation)
+    const isExplicitQuote = trimmed.startsWith(">");
+    const isHeuristicQuote =
+      (trimmed.startsWith('"') || trimmed.startsWith("“") || trimmed.startsWith("«")) &&
+      (trimmed.includes('"') || trimmed.includes("”") || trimmed.includes("»")) &&
+      trimmed.length > 25;
+
+    if (isExplicitQuote || isHeuristicQuote) {
+      const quoteLines: string[] = [];
+      if (isExplicitQuote) {
+        while (i < lines.length) {
+          const curTrim = lines[i].trim();
+          if (curTrim.startsWith(">")) {
+            quoteLines.push(curTrim.replace(/^>\s?/, ""));
+            i++;
+          } else if (
+            curTrim !== "" &&
+            !curTrim.match(/^#{1,6}\s+/) &&
+            !/^[\*\-\+•]\s+/.test(curTrim) &&
+            !/^\d+\.\s+/.test(curTrim) &&
+            !curTrim.startsWith("```")
+          ) {
+            quoteLines.push(curTrim);
+            i++;
+          } else {
+            break;
+          }
+        }
+      } else {
+        quoteLines.push(trimmed);
+        i++;
+      }
+
+      const quoteContent = quoteLines.map((l) => inlineFormat(l)).join("<br />");
+      result.push(
+        `<blockquote class="my-6 border-l-4 border-blue-600 bg-slate-50/80 px-5 py-4 rounded-r-xl italic text-slate-700 leading-relaxed shadow-2xs"><p class="m-0">${quoteContent}</p></blockquote>`
+      );
+      continue;
+    }
+
+    // Unordered List: * or - or + or •
+    const isExplicitList = /^[\*\-\+•]\s+/.test(trimmed);
+    if (isExplicitList) {
       const listItems: string[] = [];
       while (i < lines.length) {
         const curLine = lines[i];
         const curTrim = curLine.trim();
 
-        if (/^[\*\-\+]\s+/.test(curTrim)) {
-          let itemText = curTrim.replace(/^[\*\-\+]\s+/, "");
+        if (/^[\*\-\+•]\s+/.test(curTrim)) {
+          let itemText = curTrim.replace(/^[\*\-\+•]\s+/, "");
           i++;
-          // Support continuation lines for the current list item
           while (
             i < lines.length &&
             lines[i].trim() !== "" &&
-            !/^[\*\-\+]\s+/.test(lines[i].trim()) &&
+            !/^[\*\-\+•]\s+/.test(lines[i].trim()) &&
             !/^\d+\.\s+/.test(lines[i].trim()) &&
             !lines[i].trim().match(/^#{1,6}\s+/) &&
             !lines[i].trim().startsWith(">")
@@ -151,11 +189,15 @@ export function parseMarkdownToHtml(md: string): string {
             itemText += " " + lines[i].trim();
             i++;
           }
-          listItems.push(`<li>${inlineFormat(itemText)}</li>`);
+          listItems.push(
+            `<li class="leading-relaxed pl-1 text-[17px] text-slate-700">${inlineFormat(
+              itemText
+            )}</li>`
+          );
         } else if (curTrim === "") {
           let nextIdx = i + 1;
           while (nextIdx < lines.length && lines[nextIdx].trim() === "") nextIdx++;
-          if (nextIdx < lines.length && /^[\*\-\+]\s+/.test(lines[nextIdx].trim())) {
+          if (nextIdx < lines.length && /^[\*\-\+•]\s+/.test(lines[nextIdx].trim())) {
             i = nextIdx;
           } else {
             break;
@@ -164,7 +206,11 @@ export function parseMarkdownToHtml(md: string): string {
           break;
         }
       }
-      result.push(`<ul>${listItems.join("")}</ul>`);
+      result.push(
+        `<ul class="list-disc list-outside pl-6 my-5 space-y-2 text-slate-700">${listItems.join(
+          ""
+        )}</ul>`
+      );
       continue;
     }
 
@@ -178,19 +224,22 @@ export function parseMarkdownToHtml(md: string): string {
         if (/^\d+\.\s+/.test(curTrim)) {
           let itemText = curTrim.replace(/^\d+\.\s+/, "");
           i++;
-          // Support continuation lines for the current list item
           while (
             i < lines.length &&
             lines[i].trim() !== "" &&
             !/^\d+\.\s+/.test(lines[i].trim()) &&
-            !/^[\*\-\+]\s+/.test(lines[i].trim()) &&
+            !/^[\*\-\+•]\s+/.test(lines[i].trim()) &&
             !lines[i].trim().match(/^#{1,6}\s+/) &&
             !lines[i].trim().startsWith(">")
           ) {
             itemText += " " + lines[i].trim();
             i++;
           }
-          listItems.push(`<li>${inlineFormat(itemText)}</li>`);
+          listItems.push(
+            `<li class="leading-relaxed pl-1 text-[17px] text-slate-700">${inlineFormat(
+              itemText
+            )}</li>`
+          );
         } else if (curTrim === "") {
           let nextIdx = i + 1;
           while (nextIdx < lines.length && lines[nextIdx].trim() === "") nextIdx++;
@@ -203,11 +252,65 @@ export function parseMarkdownToHtml(md: string): string {
           break;
         }
       }
-      result.push(`<ol>${listItems.join("")}</ol>`);
+      result.push(
+        `<ol class="list-decimal list-outside pl-6 my-5 space-y-2 text-slate-700">${listItems.join(
+          ""
+        )}</ol>`
+      );
       continue;
     }
 
-    // Markdown Table: | col | col |
+    // Heuristic Subheading: Short title line (< 70 chars) without ending punctuation (. or , or :), followed by text
+    const isHeadingCandidate =
+      trimmed.length <= 70 &&
+      !trimmed.endsWith(".") &&
+      !trimmed.endsWith(",") &&
+      !trimmed.endsWith(";") &&
+      !trimmed.endsWith(":") &&
+      !trimmed.startsWith("<") &&
+      i + 1 < lines.length &&
+      lines[i + 1].trim().length > 0;
+
+    if (isHeadingCandidate) {
+      result.push(
+        `<h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 mt-10 mb-4">${inlineFormat(
+          trimmed
+        )}</h2>`
+      );
+      i++;
+      continue;
+    }
+
+    // Heuristic Bullet Item: e.g. "Benteng Amasra (Amasra Kalesi): Dibangun..."
+    const isBulletCandidate = /^[A-Z][^:]{3,45}:\s+.+/.test(trimmed) && trimmed.length > 40;
+    if (isBulletCandidate) {
+      const listItems: string[] = [];
+      while (i < lines.length) {
+        const curTrim = lines[i].trim();
+        if (/^[A-Z][^:]{3,45}:\s+.+/.test(curTrim) && curTrim.length > 40) {
+          const colonIdx = curTrim.indexOf(":");
+          const label = curTrim.slice(0, colonIdx + 1);
+          const desc = curTrim.slice(colonIdx + 1).trim();
+          const formattedItem = `<strong class="font-bold text-slate-950">${label}</strong> ${inlineFormat(
+            desc
+          )}`;
+          listItems.push(
+            `<li class="leading-relaxed pl-1 text-[17px] text-slate-700">${formattedItem}</li>`
+          );
+          i++;
+        } else {
+          break;
+        }
+      }
+      result.push(
+        `<ul class="list-disc list-outside pl-6 my-5 space-y-2 text-slate-700">${listItems.join(
+          ""
+        )}</ul>`
+      );
+      continue;
+    }
+
+    // Table
     if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
       const tableLines: string[] = [];
       while (
@@ -258,27 +361,12 @@ export function parseMarkdownToHtml(md: string): string {
     }
 
     // Regular Paragraph
-    const paraLines: string[] = [];
-    while (
-      i < lines.length &&
-      lines[i].trim() !== "" &&
-      !lines[i].trim().match(/^#{1,6}\s+/) &&
-      !lines[i].trim().startsWith(">") &&
-      !/^[\*\-\+]\s+/.test(lines[i].trim()) &&
-      !/^\d+\.\s+/.test(lines[i].trim()) &&
-      !lines[i].trim().startsWith("```") &&
-      !(lines[i].trim().startsWith("|") && lines[i].trim().endsWith("|")) &&
-      !/^(\-{3,}|\*{3,}|_{3,})$/.test(lines[i].trim()) &&
-      !(lines[i].trim().startsWith("<") && lines[i].trim().endsWith(">"))
-    ) {
-      paraLines.push(lines[i].trim());
-      i++;
-    }
-
-    if (paraLines.length > 0) {
-      const paraText = paraLines.join(" ");
-      result.push(`<p>${inlineFormat(paraText)}</p>`);
-    }
+    result.push(
+      `<p class="text-[17px] sm:text-[18px] leading-[1.8] text-slate-700 my-4">${inlineFormat(
+        trimmed
+      )}</p>`
+    );
+    i++;
   }
 
   return result.join("\n\n");
