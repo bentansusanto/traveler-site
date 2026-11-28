@@ -25,8 +25,9 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { parseMarkdownToHtml } from "../utils/markdown";
 
 interface ArticleDetailPageProps {
   slug: string;
@@ -106,8 +107,9 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
     }
   }, [translation?.slug, slug, locale]);
 
-  const title = translation?.title || article?.seo?.title || "Article";
+  const title = translation?.title || (article as any)?.seo?.title || "Article";
   const content = translation?.content || "";
+  const htmlContent = useMemo(() => parseMarkdownToHtml(content), [content]);
   const excerpt = translation?.excerpt || "";
   const readingTime = translation?.reading_time_minutes || 4;
   const thumbnail = article?.thumbnail || translation?.og_image || "/images/bali-destination.jpg";
@@ -411,10 +413,10 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
 
             {/* Medium Editorial Body Typography */}
             <div className="article-body">
-              {content ? (
+              {htmlContent ? (
                 <div
                   className="prose prose-lg max-w-none prose-slate prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-slate-950 prose-h2:text-2xl prose-h2:sm:text-3xl prose-h2:mt-12 prose-h2:mb-4 prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-3 prose-p:text-slate-800 prose-p:text-[18px] prose-p:leading-[1.8] prose-p:my-6 prose-a:text-blue-600 prose-a:underline hover:prose-a:text-blue-800 prose-blockquote:border-l-2 prose-blockquote:border-slate-900 prose-blockquote:pl-5 prose-blockquote:italic prose-blockquote:text-xl prose-blockquote:text-slate-800 prose-img:rounded-xl prose-img:my-8 prose-strong:text-slate-950 prose-li:text-[18px] prose-li:leading-[1.8] prose-li:text-slate-800"
-                  dangerouslySetInnerHTML={{ __html: content }}
+                  dangerouslySetInnerHTML={{ __html: htmlContent }}
                 />
               ) : (
                 <p className="text-base text-slate-500 italic my-6">
