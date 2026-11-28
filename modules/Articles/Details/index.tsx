@@ -27,7 +27,6 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArticleCard } from "../components/ArticleCard";
 
 interface ArticleDetailPageProps {
   slug: string;
@@ -218,10 +217,9 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
     );
   }
 
-  // Filter out current article for sidebar and footer recommendations
+  // Filter out current article for sidebar recommendations
   const otherArticles = (moreArticlesResponse?.data || []).filter((a) => a.id !== article.id);
   const sidebarArticles = otherArticles.slice(0, 5);
-  const footerArticles = otherArticles.slice(0, 3);
 
   return (
     <div className="min-h-screen bg-white text-slate-900 pt-32 sm:pt-36 md:pt-40 pb-24">
@@ -624,32 +622,6 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
           </aside>
         </div>
       </div>
-
-      {/* Medium "More from PacificTravelindo" (Footer Stories on Mobile & Desktop) */}
-      {footerArticles.length > 0 && (
-        <aside className="mt-16 pt-16 bg-slate-50 border-t border-slate-200/80">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-between mb-8">
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-                More from PacificTravelindo
-              </h2>
-              <Link
-                href={`/${locale}/articles`}
-                className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-700 transition-colors"
-              >
-                <span>See all stories</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {footerArticles.map((relArticle) => (
-                <ArticleCard key={relArticle.id} article={relArticle} locale={locale} />
-              ))}
-            </div>
-          </div>
-        </aside>
-      )}
     </div>
   );
 };
