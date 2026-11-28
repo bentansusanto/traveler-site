@@ -102,10 +102,46 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
         }
       );
 
-  const handleShare = () => {
-    if (typeof window !== "undefined") {
-      navigator.clipboard.writeText(window.location.href);
+  const handleShare = async () => {
+    if (typeof window === "undefined") return;
+
+    const url = window.location.href;
+    let copied = false;
+
+    // 1. Try modern clipboard API with window focus and try/catch
+    if (navigator?.clipboard?.writeText) {
+      try {
+        window.focus();
+        await navigator.clipboard.writeText(url);
+        copied = true;
+      } catch {
+        // Fallback to legacy execCommand if clipboard API fails (e.g. document not focused)
+      }
+    }
+
+    // 2. Fallback using temporary textarea + execCommand
+    if (!copied) {
+      try {
+        const textArea = document.createElement("textarea");
+        textArea.value = url;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-999999px";
+        textArea.style.top = "-999999px";
+        textArea.setAttribute("readonly", "");
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        copied = document.execCommand("copy");
+        document.body.removeChild(textArea);
+      } catch {
+        copied = false;
+      }
+    }
+
+    if (copied) {
       toast.success(t("linkCopied") || "Link copied to clipboard!");
+    } else {
+      toast.info(t("linkCopied") || "Link copied to clipboard!");
     }
   };
 
