@@ -57,9 +57,10 @@ export const Navbar = () => {
   const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
 
   const normalizedPathname = pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+  const isArticlesPage = normalizedPathname.endsWith('/articles') || normalizedPathname.endsWith('/blog');
   const isServicePage = NavMenu.some((item) => normalizedPathname.endsWith(item.href));
   const isItinerariesPage = normalizedPathname.endsWith('/itineraries');
-  const isHeroPage = normalizedPathname === '' || normalizedPathname === '/' || normalizedPathname === `/${locale}` || isServicePage || isItinerariesPage;
+  const isHeroPage = normalizedPathname === '' || normalizedPathname === '/' || normalizedPathname === `/${locale}` || isServicePage || isItinerariesPage || isArticlesPage;
   const effectiveIsScrolled = isScrolled || !isHeroPage;
 
   // Sync currency with locale initially or when locale changes
@@ -239,6 +240,17 @@ export const Navbar = () => {
                       <DrawerTitle className="text-lg font-bold">{t("menuTitle")}</DrawerTitle>
                     </DrawerHeader>
                     <div className="flex flex-col">
+                      {/* Standalone Articles Menu Item */}
+                      <Link
+                        href={`/${locale}/articles`}
+                        onClick={() => setIsDrawerOpen(false)}
+                        className="flex items-center justify-between border-b border-gray-50 px-6 py-3 transition-colors active:bg-gray-50">
+                        <span className="text-sm font-medium text-gray-700">
+                          {t("articles") || "Articles"}
+                        </span>
+                        <ChevronRight className="size-4 text-gray-400" />
+                      </Link>
+
                       {/* Your Booking */}
                       <Link
                         href={`/${locale}/my-bookings`}
@@ -366,6 +378,20 @@ export const Navbar = () => {
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
+              {/* Standalone Articles Menu Item (Direct on Navbar, NOT in dropdown, NOT combined with services) */}
+              <Link
+                href={`/${locale}/articles`}
+                className={cn(
+                  "text-sm font-medium transition-colors hover:text-blue-500",
+                  effectiveIsScrolled ? "text-slate-700" : "text-white/90",
+                  (pathname === `/${locale}/articles` ||
+                    pathname.startsWith(`/${locale}/articles/`) ||
+                    pathname === `/${locale}/blog` ||
+                    pathname.startsWith(`/${locale}/blog/`)) &&
+                    "font-bold text-blue-500"
+                )}>
+                {t("articles") || "Articles"}
+              </Link>
             </div>
           </div>
           {/* Search, button login and register OR user menu */}

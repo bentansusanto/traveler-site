@@ -43,11 +43,6 @@ export const NavMenu = [
     page: "Health & Tourism",
     href: "/health-tourism",
     icon: "Activity"
-  },
-  {
-    page: "Articles & Blog",
-    href: "/articles",
-    icon: "BookOpen"
   }
 ];
 
