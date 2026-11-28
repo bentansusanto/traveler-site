@@ -18,7 +18,7 @@ import {
   Eye,
   Heart,
   HelpCircle,
-  Share2,
+  Share,
   Sparkles,
   TrendingUp,
   User as UserIcon
@@ -102,19 +102,8 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
         }
       );
 
-  const handleShare = async () => {
+  const handleShare = () => {
     if (typeof window !== "undefined") {
-      if (navigator.share) {
-        try {
-          await navigator.share({
-            title,
-            url: window.location.href
-          });
-          return;
-        } catch {
-          // ignore share cancel/dismiss
-        }
-      }
       navigator.clipboard.writeText(window.location.href);
       toast.success(t("linkCopied") || "Link copied to clipboard!");
     }
@@ -289,7 +278,7 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
                   title="Share"
                   className="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
                 >
-                  <Share2 className="h-4 w-4" />
+                  <Share className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
@@ -447,7 +436,7 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
                   title="Share"
                   className="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
                 >
-                  <Share2 className="h-4 w-4" />
+                  <Share className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
