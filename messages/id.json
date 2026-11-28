@@ -1114,5 +1114,27 @@
       "wellness": "Thermal Spa & Wellness",
       "eye_care": "Eye LASIK & Spesialis"
     }
+  },
+  "Articles": {
+    "badge": "Inspirasi & Panduan Wisata",
+    "heroTitle": "Jelajahi Cerita, Tips, dan Panduan Perjalanan",
+    "heroSubtitle": "Wawasan mendalam seputar destinasi impian, tips traveling hemat dan aman, panduan visa, serta rekomendasi tempat terbaik dunia.",
+    "searchPlaceholder": "Cari artikel, topik, atau destinasi...",
+    "catalogTitle": "Semua Artikel & Panduan",
+    "catalogSubtitle": "Temukan artikel terkini dari para ahli perjalanan dan komunitas traveler",
+    "allCategories": "Semua Artikel",
+    "sortLatest": "Terbaru",
+    "sortPopular": "Terpopuler",
+    "sortOldest": "Terlama",
+    "emptyTitle": "Belum Ada Artikel Ditemukan",
+    "emptyDesc": "Artikel belum tersedia atau tidak ada artikel yang cocok dengan kata kunci pencarian Anda. Coba reset filter atau cek kembali nanti.",
+    "keyTakeaways": "Poin-Poin Penting",
+    "frequentlyAskedQuestions": "Pertanyaan yang Sering Diajukan",
+    "readyToTravel": "Siap Mewujudkan Liburan Impian Anda?",
+    "ctaDescription": "Pesan paket tour eksklusif, sewa kendaraan, tiket atraksi, dan layanan visa terpercaya bersama PacificTravelindo.",
+    "backToArticles": "Kembali ke Daftar Artikel",
+    "articleNotFound": "Artikel Tidak Ditemukan",
+    "articleNotFoundDesc": "Artikel yang Anda cari mungkin telah dipindahkan atau tautan yang Anda tuju tidak valid.",
+    "linkCopied": "Tautan artikel berhasil disalin!"
   }
 }

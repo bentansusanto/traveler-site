@@ -1114,5 +1114,27 @@
       "wellness": "Thermal Spa & Wellness",
       "eye_care": "Eye LASIK & Specialists"
     }
+  },
+  "Articles": {
+    "badge": "Travel Guides & Inspiration",
+    "heroTitle": "Discover Inspiring Stories, Tips, and Travel Guides",
+    "heroSubtitle": "Insightful articles on dream destinations, smart travel tips, visa application guides, and curated recommendations across the world.",
+    "searchPlaceholder": "Search articles, topics, or destinations...",
+    "catalogTitle": "All Articles & Guides",
+    "catalogSubtitle": "Explore the latest insights from travel experts and the explorer community",
+    "allCategories": "All Articles",
+    "sortLatest": "Latest",
+    "sortPopular": "Most Popular",
+    "sortOldest": "Oldest",
+    "emptyTitle": "No Articles Found",
+    "emptyDesc": "Articles are currently being prepared or no articles matched your search. Try resetting filters or check back soon.",
+    "keyTakeaways": "Key Takeaways",
+    "frequentlyAskedQuestions": "Frequently Asked Questions",
+    "readyToTravel": "Ready for Your Next Great Adventure?",
+    "ctaDescription": "Book exclusive tours, vehicle rentals, attraction tickets, and reliable visa services with PacificTravelindo.",
+    "backToArticles": "Back to All Articles",
+    "articleNotFound": "Article Not Found",
+    "articleNotFoundDesc": "The article you are looking for may have been moved or the URL is invalid.",
+    "linkCopied": "Article link copied to clipboard!"
   }
 }

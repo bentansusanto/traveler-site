@@ -1111,5 +1111,27 @@
       "wellness": "Termal Spa & Sağlıklı Yaşam",
       "eye_care": "Göz Lazer & Uzmanlık"
     }
+  },
+  "Articles": {
+    "badge": "Gezi Rehberi ve İlham Veren Yazılar",
+    "heroTitle": "İlham Veren Hikayeler, İpuçları ve Seyahat Rehberleri",
+    "heroSubtitle": "Hayalinizdeki rotalar, bütçe dostu seyahat ipuçları, vize rehberleri ve dünyanın en iyi destinasyon önerileri üzerine kapsamlı yazılar.",
+    "searchPlaceholder": "Makale, konu veya destinasyon ara...",
+    "catalogTitle": "Tüm Makaleler & Rehberler",
+    "catalogSubtitle": "Seyahat uzmanlarından ve gezgin topluluğundan en güncel yazıları keşfedin",
+    "allCategories": "Tüm Makaleler",
+    "sortLatest": "En Yeni",
+    "sortPopular": "En Çok Okunan",
+    "sortOldest": "En Eski",
+    "emptyTitle": "Makale Bulunamadı",
+    "emptyDesc": "Henüz makale bulunmuyor veya aramanızla eşleşen içerik yok. Filtreleri sıfırlamayı deneyin veya daha sonra tekrar kontrol edin.",
+    "keyTakeaways": "Önemli Noktalar",
+    "frequentlyAskedQuestions": "Sıkça Sorulan Sorular",
+    "readyToTravel": "Hayalinizdeki Seyahate Hazır Mısınız?",
+    "ctaDescription": "Özel tur paketleri, araç kiralama, etkinlik biletleri ve güvenilir vize hizmetlerini PacificTravelindo ile ayırtın.",
+    "backToArticles": "Tüm Makalelere Geri Dön",
+    "articleNotFound": "Makale Bulunamadı",
+    "articleNotFoundDesc": "Aradığınız makale taşınmış olabilir veya bağlantı geçersizdir.",
+    "linkCopied": "Makale bağlantısı panoya kopyalandı!"
   }
 }

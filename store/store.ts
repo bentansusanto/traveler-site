@@ -20,6 +20,7 @@ import { entertainmentAttractionService } from "./services/entertainment-attract
 import { bookEntertainmentAttractionService } from "./services/book-entertainment-attraction.service";
 import { documentVisaService } from "./services/document-visa.service";
 import { bookDocumentVisaService } from "./services/book-document-visa.service";
+import { articleService } from "./services/article.service";
 
 export const store = configureStore({
   reducer: {
@@ -37,6 +38,7 @@ export const store = configureStore({
     [bookEntertainmentAttractionService.reducerPath]: bookEntertainmentAttractionService.reducer,
     [documentVisaService.reducerPath]: documentVisaService.reducer,
     [bookDocumentVisaService.reducerPath]: bookDocumentVisaService.reducer,
+    [articleService.reducerPath]: articleService.reducer,
     [addOnsService.reducerPath]: addOnsService.reducer,
     [itineraryService.reducerPath]: itineraryService.reducer,
     [bookerService.reducerPath]: bookerService.reducer,
@@ -60,6 +62,7 @@ export const store = configureStore({
       bookEntertainmentAttractionService.middleware,
       documentVisaService.middleware,
       bookDocumentVisaService.middleware,
+      articleService.middleware,
       addOnsService.middleware,
       itineraryService.middleware,
       bookerService.middleware

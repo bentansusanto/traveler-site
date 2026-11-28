@@ -138,7 +138,7 @@ export const Footer = () => {
             <ul className="space-y-5">
               {footerLinks.company.map((list, idx) => (
                 <li key={idx} className="text-gray-600">
-                  <Link href={list.href}>{list.name}</Link>
+                  <Link href={`/${locale}${list.href}`}>{list.name}</Link>
                 </li>
               ))}
             </ul>
