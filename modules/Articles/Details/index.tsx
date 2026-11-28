@@ -4,18 +4,23 @@ import { ImageWithFallback } from "@/components/ui/image-with-fallback";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import {
+  useFindAllArticlesQuery,
   useFindArticleBySlugQuery,
   useRecordArticleViewMutation
 } from "@/store/services/article.service";
 import {
   ArrowLeft,
-  Calendar,
+  ArrowRight,
+  Bookmark,
+  Check,
   CheckCircle2,
   ChevronDown,
   Clock,
   Copy,
   Eye,
+  Heart,
   HelpCircle,
+  MessageCircle,
   Share2,
   Sparkles,
   User as UserIcon
@@ -24,6 +29,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { ArticleCard } from "../components/ArticleCard";
 
 interface ArticleDetailPageProps {
   slug: string;
@@ -35,10 +41,19 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
   const tShared = useTranslations("ServicesShared");
 
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const [likesCount, setLikesCount] = useState<number>(42);
+  const [hasLiked, setHasLiked] = useState<boolean>(false);
+  const [isBookmarked, setIsBookmarked] = useState<boolean>(false);
 
   // Fetch article detail
   const { data: response, isLoading, isError } = useFindArticleBySlugQuery({
     slug,
+    language: locale
+  });
+
+  // Fetch more articles for "More from PacificTravelindo" section
+  const { data: moreArticlesResponse } = useFindAllArticlesQuery({
+    limit: 3,
     language: locale
   });
 
@@ -61,12 +76,13 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
   const title = translation?.title || article?.seo?.title || "Article";
   const content = translation?.content || "";
   const excerpt = translation?.excerpt || "";
-  const readingTime = translation?.reading_time_minutes || 3;
+  const readingTime = translation?.reading_time_minutes || 4;
   const thumbnail = article?.thumbnail || translation?.og_image || "/images/bali-destination.jpg";
-  const categoryName = article?.category?.name || "Travel Insights";
-  const authorName = article?.author?.name || "PacificTravelindo Team";
+  const categoryName = article?.category?.name || "Travel";
+  const authorName = article?.author?.name || "PacificTravelindo Editorial";
   const keyTakeaways = translation?.key_takeaways || [];
   const faqs = translation?.faq || [];
+  const tags = translation?.keywords || ["Travel", "Guides", "Destination", "Holiday"];
   const ctaLabel = translation?.cta_label;
   const ctaUrl = translation?.cta_url;
 
@@ -75,11 +91,18 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
         locale === "id" ? "id-ID" : locale === "tr" ? "tr-TR" : "en-US",
         {
           year: "numeric",
-          month: "long",
+          month: "short",
           day: "numeric"
         }
       )
-    : "";
+    : new Date().toLocaleDateString(
+        locale === "id" ? "id-ID" : locale === "tr" ? "tr-TR" : "en-US",
+        {
+          year: "numeric",
+          month: "short",
+          day: "numeric"
+        }
+      );
 
   const handleCopyLink = () => {
     if (typeof window !== "undefined") {
@@ -104,21 +127,41 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
     }
   };
 
+  const handleLike = () => {
+    if (!hasLiked) {
+      setLikesCount((prev) => prev + 1);
+      setHasLiked(true);
+      toast.success("Thank you for reading!");
+    } else {
+      setLikesCount((prev) => prev - 1);
+      setHasLiked(false);
+    }
+  };
+
+  const handleBookmark = () => {
+    setIsBookmarked(!isBookmarked);
+    toast.info(!isBookmarked ? "Article saved to reading list" : "Article removed from reading list");
+  };
+
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-slate-50/50 py-12 md:py-20">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 space-y-6">
-          <Skeleton className="h-6 w-36 rounded-lg" />
-          <Skeleton className="h-10 w-3/4 rounded-xl" />
-          <div className="flex gap-4">
-            <Skeleton className="h-5 w-28 rounded-md" />
-            <Skeleton className="h-5 w-24 rounded-md" />
+      <div className="min-h-screen bg-white pt-28 pb-20">
+        <div className="mx-auto max-w-[720px] px-5 sm:px-6 space-y-6">
+          <Skeleton className="h-5 w-24 rounded-full" />
+          <Skeleton className="h-12 w-full rounded-lg" />
+          <Skeleton className="h-6 w-3/4 rounded-lg" />
+          <div className="flex items-center gap-3 py-3 border-y border-slate-100">
+            <Skeleton className="h-11 w-11 rounded-full" />
+            <div className="space-y-1.5 flex-1">
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-3 w-48" />
+            </div>
           </div>
-          <Skeleton className="aspect-[16/9] w-full rounded-3xl" />
-          <div className="space-y-3 pt-6">
+          <Skeleton className="aspect-[16/10] w-full rounded-2xl" />
+          <div className="space-y-4 pt-4">
             <Skeleton className="h-4 w-full" />
             <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-4/5" />
+            <Skeleton className="h-4 w-5/6" />
           </div>
         </div>
       </div>
@@ -127,20 +170,20 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
 
   if (isError || !article) {
     return (
-      <div className="min-h-screen bg-slate-50/50 flex flex-col items-center justify-center px-4 py-20 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 mb-4 shadow-xs">
+      <div className="min-h-screen bg-white pt-32 pb-24 flex flex-col items-center justify-center px-4 text-center">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-slate-600 mb-4">
           <HelpCircle className="h-8 w-8" />
         </div>
-        <h1 className="text-xl sm:text-2xl font-bold text-slate-900 mb-2">
+        <h1 className="text-2xl font-bold text-slate-900 mb-2">
           {t("articleNotFound") || "Article Not Found"}
         </h1>
-        <p className="text-xs sm:text-sm text-slate-500 max-w-md mb-6 leading-relaxed">
+        <p className="text-sm text-slate-500 max-w-md mb-6 leading-relaxed">
           {t("articleNotFoundDesc") ||
-            "The article you are looking for may have been moved, unpublished, or the link is incorrect."}
+            "The story you are looking for may have been moved, unpublished, or the link is incorrect."}
         </p>
         <Link
           href={`/${locale}/articles`}
-          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-xs sm:text-sm font-bold text-white shadow-md shadow-blue-600/30 transition-all hover:bg-blue-700 active:scale-95"
+          className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-2.5 text-xs font-semibold text-white transition-all hover:bg-slate-800 active:scale-95"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>{t("backToArticles") || "Back to All Articles"}</span>
@@ -149,187 +192,209 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
     );
   }
 
+  // Filter out current article from recommendations
+  const relatedArticles = (moreArticlesResponse?.data || [])
+    .filter((a) => a.id !== article.id)
+    .slice(0, 3);
+
   return (
-    <article className="min-h-screen bg-slate-50/50 pb-24 pt-6 md:pt-10">
-      <div className="mx-auto max-w-4xl px-4 sm:px-6">
-        {/* Breadcrumb Navigation */}
-        <div className="flex items-center gap-2 text-xs font-medium text-slate-500 mb-6">
-          <Link href={`/${locale}`} className="hover:text-blue-600 transition-colors">
-            {tShared("back") || "Home"}
+    <div className="min-h-screen bg-white text-slate-900 pt-24 sm:pt-28 pb-20">
+      {/* Main Medium Article Container */}
+      <article className="mx-auto max-w-[720px] px-5 sm:px-6">
+        {/* Subtle Category Pill & Reading Navigation */}
+        <div className="flex items-center justify-between mb-4">
+          <Link
+            href={`/${locale}/articles`}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>{t("catalogTitle") || "Articles"}</span>
           </Link>
-          <span>/</span>
-          <Link href={`/${locale}/articles`} className="hover:text-blue-600 transition-colors">
-            {t("catalogTitle") || "Articles"}
-          </Link>
-          <span>/</span>
-          <span className="text-slate-800 font-semibold truncate max-w-[200px] sm:max-w-xs">
-            {title}
+
+          <span className="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+            {categoryName}
           </span>
         </div>
 
-        {/* Back Link */}
-        <Link
-          href={`/${locale}/articles`}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-blue-600 transition-colors mb-6 cursor-pointer"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          <span>{t("backToArticles") || "Back to Articles"}</span>
-        </Link>
+        {/* Medium Editorial Headline */}
+        <h1 className="text-3xl sm:text-4xl md:text-[44px] font-extrabold tracking-tight text-slate-950 leading-[1.18] mb-4">
+          {title}
+        </h1>
 
-        {/* Article Header Card */}
-        <div className="rounded-3xl bg-white border border-slate-200/80 p-6 sm:p-10 shadow-xs mb-8">
-          {/* Category & Tag Badge */}
-          <div className="flex flex-wrap items-center gap-2.5 mb-4">
-            <span className="inline-flex items-center rounded-lg bg-blue-50 border border-blue-200/80 px-3 py-1 text-xs font-bold text-blue-700">
-              {categoryName}
-            </span>
-            {article.is_featured && (
-              <span className="inline-flex items-center gap-1 rounded-lg bg-orange-50 border border-orange-200 px-3 py-1 text-xs font-bold text-orange-700">
-                <Sparkles className="h-3 w-3 text-orange-500" />
-                <span>Featured</span>
-              </span>
-            )}
-          </div>
+        {/* Medium Subtitle / Excerpt */}
+        {excerpt && (
+          <p className="text-lg sm:text-xl text-slate-500 font-normal leading-relaxed mb-7">
+            {excerpt}
+          </p>
+        )}
 
-          {/* Article Title */}
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight leading-snug mb-5">
-            {title}
-          </h1>
+        {/* Medium Signature Author Byline Bar */}
+        <div className="flex items-center justify-between py-4 border-t border-slate-150">
+          <div className="flex items-center gap-3.5">
+            {/* Author Avatar Circle */}
+            <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700 font-bold border border-slate-200">
+              <UserIcon className="h-5 w-5 text-slate-600" />
+            </div>
 
-          {/* Lead Excerpt */}
-          {excerpt && (
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed font-normal mb-6 pb-6 border-b border-slate-100">
-              {excerpt}
-            </p>
-          )}
-
-          {/* Meta bar: Author, Date, Reading Time, Views & Social Shares */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-700 font-bold text-sm">
-                <UserIcon className="h-5 w-5" />
+            <div className="flex flex-col">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-semibold text-slate-900 hover:underline cursor-pointer">
+                  {authorName}
+                </span>
+                <span className="text-xs text-slate-400">·</span>
+                <span className="text-xs font-medium text-blue-600 hover:underline cursor-pointer">
+                  PacificTravelindo
+                </span>
               </div>
-              <div>
-                <p className="text-xs sm:text-sm font-bold text-slate-900">{authorName}</p>
-                <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
-                  {formattedDate && (
+              <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-0.5">
+                <span>{readingTime} min read</span>
+                <span>·</span>
+                <span>{formattedDate}</span>
+                {article.view_count > 0 && (
+                  <>
+                    <span>·</span>
                     <span className="inline-flex items-center gap-1">
-                      <Calendar className="h-3 w-3" />
-                      <span>{formattedDate}</span>
+                      <Eye className="h-3 w-3" />
+                      <span>{article.view_count}</span>
                     </span>
-                  )}
-                  <span className="h-1 w-1 rounded-full bg-slate-300" />
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="h-3 w-3" />
-                    <span>{readingTime} min read</span>
-                  </span>
-                  {article.view_count > 0 && (
-                    <>
-                      <span className="h-1 w-1 rounded-full bg-slate-300" />
-                      <span className="inline-flex items-center gap-1">
-                        <Eye className="h-3 w-3" />
-                        <span>{article.view_count} views</span>
-                      </span>
-                    </>
-                  )}
-                </div>
+                  </>
+                )}
               </div>
             </div>
+          </div>
 
-            {/* Share buttons */}
-            <div className="flex items-center gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
-              <span className="text-xs font-semibold text-slate-400 flex items-center gap-1 mr-1">
-                <Share2 className="h-3.5 w-3.5" />
-                <span>Share:</span>
-              </span>
-              <button
-                type="button"
-                onClick={handleCopyLink}
-                title="Copy Link"
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors cursor-pointer"
-              >
-                <Copy className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={shareOnWhatsApp}
-                title="Share to WhatsApp"
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors cursor-pointer text-xs font-bold"
-              >
-                WA
-              </button>
-              <button
-                type="button"
-                onClick={shareOnTwitter}
-                title="Share to Twitter / X"
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-slate-800 hover:bg-slate-200 transition-colors cursor-pointer text-xs font-bold"
-              >
-                𝕏
-              </button>
-            </div>
+          {/* Quick Bookmark action */}
+          <button
+            type="button"
+            onClick={handleBookmark}
+            title={isBookmarked ? "Saved" : "Save article"}
+            className={cn(
+              "flex h-9 w-9 items-center justify-center rounded-full transition-colors cursor-pointer",
+              isBookmarked
+                ? "text-blue-600 bg-blue-50"
+                : "text-slate-400 hover:text-slate-800 hover:bg-slate-100"
+            )}
+          >
+            <Bookmark className={cn("h-4 w-4", isBookmarked && "fill-current")} />
+          </button>
+        </div>
+
+        {/* Medium Interaction & Share Bar (Top) */}
+        <div className="flex items-center justify-between py-3 border-y border-slate-150 mb-8 text-xs text-slate-500">
+          <div className="flex items-center gap-5">
+            <button
+              type="button"
+              onClick={handleLike}
+              className={cn(
+                "inline-flex items-center gap-1.5 font-medium transition-colors cursor-pointer",
+                hasLiked ? "text-rose-600" : "hover:text-slate-900"
+              )}
+            >
+              <Heart className={cn("h-4 w-4", hasLiked && "fill-current")} />
+              <span>{likesCount}</span>
+            </button>
+
+            <span className="inline-flex items-center gap-1.5 font-medium text-slate-400">
+              <MessageCircle className="h-4 w-4" />
+              <span>Discussion</span>
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              title="Copy Link"
+              className="p-1.5 text-slate-500 hover:text-slate-900 transition-colors cursor-pointer rounded-md hover:bg-slate-100"
+            >
+              <Copy className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={shareOnWhatsApp}
+              title="Share via WhatsApp"
+              className="p-1.5 text-slate-500 hover:text-emerald-600 transition-colors cursor-pointer rounded-md hover:bg-slate-100 text-xs font-bold"
+            >
+              WA
+            </button>
+            <button
+              type="button"
+              onClick={shareOnTwitter}
+              title="Share on X / Twitter"
+              className="p-1.5 text-slate-500 hover:text-slate-900 transition-colors cursor-pointer rounded-md hover:bg-slate-100 text-xs font-bold"
+            >
+              𝕏
+            </button>
           </div>
         </div>
 
-        {/* Featured Cover Image */}
-        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-3xl bg-slate-100 shadow-sm mb-10 border border-slate-200/80">
-          <ImageWithFallback
-            src={thumbnail}
-            alt={title}
-            fill
-            className="object-cover"
-            priority
-            fallbackSrc="/images/bali-destination.jpg"
-          />
-        </div>
+        {/* Medium Hero Image (Expansive) */}
+        <figure className="mb-10">
+          <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden rounded-2xl bg-slate-100 shadow-xs">
+            <ImageWithFallback
+              src={thumbnail}
+              alt={title}
+              fill
+              className="object-cover"
+              priority
+              fallbackSrc="/images/bali-destination.jpg"
+            />
+          </div>
+          <figcaption className="mt-2.5 text-center text-xs text-slate-400 font-normal italic">
+            Photo credit: PacificTravelindo Travel Collection
+          </figcaption>
+        </figure>
 
-        {/* Key Takeaways Box (if present) */}
+        {/* Key Takeaways Editorial Callout Box */}
         {keyTakeaways.length > 0 && (
-          <div className="rounded-3xl border border-blue-200 bg-gradient-to-br from-blue-50/80 via-white to-indigo-50/50 p-6 sm:p-8 shadow-xs mb-10">
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
-              <CheckCircle2 className="h-5 w-5 text-blue-600" />
+          <aside className="my-8 rounded-2xl border-l-4 border-blue-600 bg-slate-50/80 p-5 sm:p-6">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 mb-3 flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 text-blue-600" />
               <span>{t("keyTakeaways") || "Key Takeaways"}</span>
             </h3>
-            <ul className="space-y-2.5">
+            <ul className="space-y-2">
               {keyTakeaways.map((point, idx) => (
-                <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
+                <li key={idx} className="flex items-start gap-2 text-sm text-slate-700 leading-relaxed">
                   <span className="h-1.5 w-1.5 rounded-full bg-blue-600 mt-2 shrink-0" />
-                  <span className="leading-relaxed">{point}</span>
+                  <span>{point}</span>
                 </li>
               ))}
             </ul>
-          </div>
+          </aside>
         )}
 
-        {/* Article HTML Content */}
-        <div className="rounded-3xl bg-white border border-slate-200/80 p-6 sm:p-10 shadow-xs mb-10">
+        {/* Medium Editorial Body Typography */}
+        <div className="article-body">
           {content ? (
             <div
-              className="prose prose-slate max-w-none prose-headings:font-bold prose-headings:text-slate-900 prose-h2:text-2xl prose-h3:text-xl prose-p:text-slate-600 prose-p:leading-relaxed prose-a:text-blue-600 prose-a:underline hover:prose-a:text-blue-700 prose-img:rounded-2xl prose-strong:text-slate-900"
+              className="prose prose-lg max-w-none prose-slate prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-slate-950 prose-h2:text-2xl prose-h2:sm:text-3xl prose-h2:mt-12 prose-h2:mb-4 prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-3 prose-p:text-slate-800 prose-p:text-[18px] prose-p:leading-[1.8] prose-p:my-6 prose-a:text-blue-600 prose-a:underline hover:prose-a:text-blue-800 prose-blockquote:border-l-2 prose-blockquote:border-slate-900 prose-blockquote:pl-5 prose-blockquote:italic prose-blockquote:text-xl prose-blockquote:text-slate-800 prose-img:rounded-xl prose-img:my-8 prose-strong:text-slate-950 prose-li:text-[18px] prose-li:leading-[1.8] prose-li:text-slate-800"
               dangerouslySetInnerHTML={{ __html: content }}
             />
           ) : (
-            <p className="text-sm text-slate-500 italic">No content provided for this article.</p>
+            <p className="text-base text-slate-500 italic my-6">
+              Story content is currently being prepared for this guide.
+            </p>
           )}
         </div>
 
-        {/* FAQ Section (if present) */}
+        {/* FAQ Section (Editorial Minimal Accordion) */}
         {faqs.length > 0 && (
-          <div className="rounded-3xl bg-white border border-slate-200/80 p-6 sm:p-10 shadow-xs mb-10 space-y-4">
-            <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-4">
+          <section className="mt-14 pt-8 border-t border-slate-150">
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900 mb-6">
               {t("frequentlyAskedQuestions") || "Frequently Asked Questions"}
-            </h3>
+            </h2>
             <div className="space-y-3">
               {faqs.map((faq, idx) => {
                 const isOpen = openFaqIndex === idx;
                 return (
                   <div
                     key={idx}
-                    className="overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-50/50 transition-all"
+                    className="border-b border-slate-150 pb-3"
                   >
                     <button
                       type="button"
                       onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                      className="flex w-full items-center justify-between p-4 sm:p-5 text-left text-xs sm:text-sm font-semibold text-slate-900 hover:text-blue-600 transition-colors cursor-pointer"
+                      className="flex w-full items-center justify-between py-3 text-left font-semibold text-slate-900 hover:text-blue-600 transition-colors cursor-pointer text-base"
                     >
                       <span className="pr-4">{faq.question}</span>
                       <ChevronDown
@@ -340,49 +405,150 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
                       />
                     </button>
                     {isOpen && (
-                      <div className="px-4 pb-4 sm:px-5 sm:pb-5 pt-0 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100">
-                        <p className="pt-3">{faq.answer}</p>
+                      <div className="pb-3 text-sm text-slate-600 leading-relaxed">
+                        <p>{faq.answer}</p>
                       </div>
                     )}
                   </div>
                 );
               })}
             </div>
+          </section>
+        )}
+
+        {/* Medium-style Article Topic Tags */}
+        {tags.length > 0 && (
+          <div className="mt-12 pt-6 border-t border-slate-150">
+            <div className="flex flex-wrap gap-2">
+              {tags.map((tag, idx) => (
+                <span
+                  key={idx}
+                  className="rounded-full bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 text-xs font-medium text-slate-700 transition-colors cursor-pointer"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
           </div>
         )}
 
-        {/* CTA Banner (if cta_label & cta_url are configured) */}
+        {/* Medium Interaction & Share Bar (Bottom) */}
+        <div className="flex items-center justify-between py-4 my-8 border-y border-slate-150 text-xs text-slate-500">
+          <div className="flex items-center gap-5">
+            <button
+              type="button"
+              onClick={handleLike}
+              className={cn(
+                "inline-flex items-center gap-1.5 font-medium transition-colors cursor-pointer",
+                hasLiked ? "text-rose-600" : "hover:text-slate-900"
+              )}
+            >
+              <Heart className={cn("h-4 w-4", hasLiked && "fill-current")} />
+              <span>{likesCount} claps</span>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              title="Copy Link"
+              className="p-1.5 text-slate-500 hover:text-slate-900 transition-colors cursor-pointer rounded-md hover:bg-slate-100"
+            >
+              <Copy className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={shareOnWhatsApp}
+              title="Share via WhatsApp"
+              className="p-1.5 text-slate-500 hover:text-emerald-600 transition-colors cursor-pointer rounded-md hover:bg-slate-100 text-xs font-bold"
+            >
+              WA
+            </button>
+            <button
+              type="button"
+              onClick={shareOnTwitter}
+              title="Share on X / Twitter"
+              className="p-1.5 text-slate-500 hover:text-slate-900 transition-colors cursor-pointer rounded-md hover:bg-slate-100 text-xs font-bold"
+            >
+              𝕏
+            </button>
+            <button
+              type="button"
+              onClick={handleBookmark}
+              title={isBookmarked ? "Saved" : "Save story"}
+              className="p-1.5 text-slate-500 hover:text-slate-900 transition-colors cursor-pointer rounded-md hover:bg-slate-100"
+            >
+              <Bookmark className={cn("h-4 w-4", isBookmarked && "fill-current text-blue-600")} />
+            </button>
+          </div>
+        </div>
+
+        {/* Medium-style Author Bio Card */}
+        <section className="my-10 rounded-2xl bg-slate-50 p-6 sm:p-7 border border-slate-150 flex flex-col sm:flex-row items-start gap-4 sm:gap-5">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white text-slate-800 font-bold border border-slate-200 shadow-2xs">
+            <UserIcon className="h-7 w-7 text-slate-600" />
+          </div>
+          <div className="flex-1 space-y-2">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-slate-900">{authorName}</h3>
+              <span className="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer">
+                Follow author
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Official travel consultant and editorial writer at PacificTravelindo. Sharing in-depth itineraries, destination breakdowns, and practical guidance for unforgettable journeys worldwide.
+            </p>
+          </div>
+        </section>
+
+        {/* Editorial CTA Box (Seamless) */}
         {ctaLabel && ctaUrl && (
-          <div className="rounded-3xl bg-gradient-to-r from-blue-600 to-indigo-700 p-8 sm:p-10 text-white shadow-xl shadow-blue-600/20 mb-10 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-6">
-            <div className="space-y-2">
-              <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight">
-                {t("readyToTravel") || "Ready for Your Next Journey?"}
+          <aside className="my-10 rounded-2xl bg-slate-900 p-6 sm:p-8 text-white flex flex-col sm:flex-row items-center justify-between gap-5">
+            <div className="space-y-1.5 text-center sm:text-left">
+              <h3 className="text-lg font-bold tracking-tight">
+                {t("readyToTravel") || "Ready to Experience This Destination?"}
               </h3>
-              <p className="text-xs sm:text-sm text-blue-100 max-w-lg leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-300 max-w-md leading-relaxed">
                 {t("ctaDescription") ||
-                  "Discover handpicked packages, seamless flight bookings, and unforgettable travel experiences with PacificTravelindo."}
+                  "Book verified tour packages, flight tickets, and visa assistance with PacificTravelindo."}
               </p>
             </div>
             <Link
               href={ctaUrl.startsWith("http") ? ctaUrl : `/${locale}${ctaUrl}`}
-              className="inline-flex shrink-0 items-center justify-center rounded-xl bg-white px-6 py-3.5 text-xs sm:text-sm font-bold text-blue-700 shadow-md transition-all hover:bg-slate-100 active:scale-95 cursor-pointer"
+              className="inline-flex shrink-0 items-center justify-center rounded-full bg-blue-600 px-6 py-3 text-xs sm:text-sm font-bold text-white shadow-md shadow-blue-600/30 transition-all hover:bg-blue-500 active:scale-95 cursor-pointer"
             >
               {ctaLabel}
             </Link>
-          </div>
+          </aside>
         )}
+      </article>
 
-        {/* Bottom Back Button */}
-        <div className="flex justify-center pt-4">
-          <Link
-            href={`/${locale}/articles`}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-xs sm:text-sm font-bold text-slate-700 shadow-xs hover:bg-slate-50 hover:text-slate-900 transition-all active:scale-95 cursor-pointer"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>{t("backToArticles") || "Back to All Articles"}</span>
-          </Link>
-        </div>
-      </div>
-    </article>
+      {/* Medium "More from PacificTravelindo" (Footer Stories) */}
+      {relatedArticles.length > 0 && (
+        <aside className="mt-16 pt-16 bg-slate-50 border-t border-slate-200/80">
+          <div className="mx-auto max-w-6xl px-5 sm:px-6">
+            <div className="flex items-center justify-between mb-8">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+                More from PacificTravelindo
+              </h2>
+              <Link
+                href={`/${locale}/articles`}
+                className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-700 transition-colors"
+              >
+                <span>See all stories</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {relatedArticles.map((relArticle) => (
+                <ArticleCard key={relArticle.id} article={relArticle} locale={locale} />
+              ))}
+            </div>
+          </div>
+        </aside>
+      )}
+    </div>
   );
 };
