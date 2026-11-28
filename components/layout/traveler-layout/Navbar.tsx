@@ -94,6 +94,7 @@ export const Navbar = () => {
 
   return (
     <nav
+      suppressHydrationWarning
       className={cn(
         "fixed top-0 right-0 left-0 z-[100] transition-all duration-300",
         effectiveIsScrolled
@@ -123,8 +124,9 @@ export const Navbar = () => {
                 }
               }}
               autoFocus>
-              <DrawerTrigger asChild>
+              <DrawerTrigger id="mobile-nav-drawer-trigger" asChild>
                 <button
+                  type="button"
                   className={cn(
                     "rounded-full p-2 transition-colors",
                     isScrolled
@@ -359,13 +361,15 @@ export const Navbar = () => {
               ))}
               {moreItems.length > 0 && (
                 <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <div className={cn(
-                      "flex cursor-pointer items-center gap-1 text-sm font-medium transition-colors outline-none hover:text-blue-500",
-                      effectiveIsScrolled ? "text-slate-700" : "text-white/90"
-                    )}>
+                  <DropdownMenuTrigger id="nav-dropdown-more-trigger" asChild>
+                    <button
+                      type="button"
+                      className={cn(
+                        "flex cursor-pointer items-center gap-1 text-sm font-medium transition-colors outline-none hover:text-blue-500",
+                        effectiveIsScrolled ? "text-slate-700" : "text-white/90"
+                      )}>
                       {t("more")} <ChevronDown className="size-4" />
-                    </div>
+                    </button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="min-w-[200px]">
                     {moreItems.map((item, index) => (
@@ -401,11 +405,13 @@ export const Navbar = () => {
               // Not logged in - Show Login & Sign Up buttons
               <>
                 <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button className={cn(
-                      "flex cursor-pointer items-center gap-1 text-sm font-medium transition-colors outline-none hover:text-blue-500",
-                      effectiveIsScrolled ? "text-slate-700" : "text-white/90"
-                    )}>
+                  <DropdownMenuTrigger id="nav-dropdown-lang-guest-trigger" asChild>
+                    <button
+                      type="button"
+                      className={cn(
+                        "flex cursor-pointer items-center gap-1 text-sm font-medium transition-colors outline-none hover:text-blue-500",
+                        effectiveIsScrolled ? "text-slate-700" : "text-white/90"
+                      )}>
                       {locale === "en" ? "EN" : locale === "tr" ? "TR" : "ID"} <ChevronDown className="size-4" />
                     </button>
                   </DropdownMenuTrigger>
@@ -450,11 +456,13 @@ export const Navbar = () => {
               // Logged in - Show language, notifications, and avatar
               <>
                 <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button className={cn(
-                      "flex cursor-pointer items-center gap-1 text-sm font-medium transition-colors outline-none hover:text-blue-500",
-                      effectiveIsScrolled ? "text-slate-700" : "text-white/90"
-                    )}>
+                  <DropdownMenuTrigger id="nav-dropdown-lang-auth-trigger" asChild>
+                    <button
+                      type="button"
+                      className={cn(
+                        "flex cursor-pointer items-center gap-1 text-sm font-medium transition-colors outline-none hover:text-blue-500",
+                        effectiveIsScrolled ? "text-slate-700" : "text-white/90"
+                      )}>
                       {locale === "en" ? "EN" : locale === "tr" ? "TR" : "ID"} <ChevronDown className="size-4" />
                     </button>
                   </DropdownMenuTrigger>
@@ -488,10 +496,12 @@ export const Navbar = () => {
 
                 {/* Currency Selector */}
                 <DropdownMenu>
-                  <DropdownMenuTrigger className={cn(
-                    "flex cursor-pointer items-center gap-1 text-sm font-medium transition-colors outline-none hover:text-blue-500",
-                    effectiveIsScrolled ? "text-slate-700" : "text-white/90"
-                  )}>
+                  <DropdownMenuTrigger
+                    id="nav-dropdown-currency-trigger"
+                    className={cn(
+                      "flex cursor-pointer items-center gap-1 text-sm font-medium transition-colors outline-none hover:text-blue-500",
+                      effectiveIsScrolled ? "text-slate-700" : "text-white/90"
+                    )}>
                     {currentCurrency.code} <ChevronDown className="size-4" />
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="min-w-[150px]">
@@ -533,11 +543,13 @@ export const Navbar = () => {
 
                 {/* User Avatar Dropdown */}
                 <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <div className={cn(
-                      "flex cursor-pointer items-center gap-2 outline-none",
-                      effectiveIsScrolled ? "text-slate-700" : "text-white"
-                    )}>
+                  <DropdownMenuTrigger id="nav-dropdown-avatar-trigger" asChild>
+                    <button
+                      type="button"
+                      className={cn(
+                        "flex cursor-pointer items-center gap-2 outline-none",
+                        effectiveIsScrolled ? "text-slate-700" : "text-white"
+                      )}>
                       <div className="relative h-8 w-8 overflow-hidden rounded-full border border-white/50 shadow-sm">
                         <Image
                           src={`/images/avatars/${Math.abs(displayUserName.charCodeAt(0) % 12) + 1}.png`}
@@ -547,7 +559,7 @@ export const Navbar = () => {
                         />
                       </div>
                       <ChevronDown className="size-4" />
-                    </div>
+                    </button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="min-w-[200px]">
                     <DropdownMenuItem asChild>
