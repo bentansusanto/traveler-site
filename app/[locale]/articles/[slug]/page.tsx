@@ -20,7 +20,7 @@ export async function generateMetadata({
 
   try {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://staging-api.pacifictravelindo.com/api/v1";
-    const res = await fetch(`${apiUrl}/articles/slug/${slug}?language=${locale}`, {
+    const res = await fetch(`${apiUrl}/articles/slug/${slug}`, {
       next: { revalidate: 60 }
     });
     if (res.ok) {

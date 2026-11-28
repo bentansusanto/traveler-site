@@ -42,10 +42,9 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
   const [hasLiked, setHasLiked] = useState<boolean>(false);
   const [isBookmarked, setIsBookmarked] = useState<boolean>(false);
 
-  // Fetch article detail
+  // Fetch article detail (query by slug without language restriction to support cross-language slug resolution)
   const { data: response, isLoading, isError } = useFindArticleBySlugQuery({
-    slug,
-    language: locale
+    slug
   });
 
   // Fetch more articles for the sticky sidebar & footer
@@ -69,6 +68,13 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
       recordView(article.id).catch(() => {});
     }
   }, [article?.id, recordView]);
+
+  // Synchronize URL if the active translation has a localized slug different from current URL slug
+  useEffect(() => {
+    if (translation?.slug && translation.slug !== slug && typeof window !== "undefined") {
+      window.history.replaceState(null, "", `/${locale}/articles/${translation.slug}`);
+    }
+  }, [translation?.slug, slug, locale]);
 
   const title = translation?.title || article?.seo?.title || "Article";
   const content = translation?.content || "";

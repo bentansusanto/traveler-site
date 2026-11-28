@@ -117,8 +117,8 @@ export const articleService = createApi({
       }
     }),
     findArticleBySlug: builder.query<ArticleDetailResponse, { slug: string; language?: string }>({
-      query: ({ slug, language }) => ({
-        url: `/articles/slug/${slug}${language ? `?language=${language}` : ""}`,
+      query: ({ slug }) => ({
+        url: `/articles/slug/${slug}`,
         method: "GET"
       })
     }),
