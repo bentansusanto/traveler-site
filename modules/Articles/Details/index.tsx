@@ -204,7 +204,6 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
             <div className="w-full lg:max-w-[780px] space-y-6 flex-1">
               <Skeleton className="h-5 w-24 rounded-full" />
               <Skeleton className="h-12 w-full rounded-lg" />
-              <Skeleton className="h-6 w-3/4 rounded-lg" />
               <div className="flex items-center gap-3 py-3 border-y border-slate-100">
                 <Skeleton className="h-11 w-11 rounded-full" />
                 <div className="space-y-1.5 flex-1">
@@ -279,19 +278,12 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
               </span>
             </div>
 
-            {/* Medium Editorial Headline */}
-            <h1 className="text-3xl sm:text-4xl md:text-[44px] font-extrabold tracking-tight text-slate-950 leading-[1.18] mb-4">
+            {/* Editorial Headline */}
+            <h1 className="text-3xl sm:text-4xl md:text-[44px] font-extrabold tracking-tight text-slate-950 leading-[1.18] mb-6">
               {title}
             </h1>
 
-            {/* Medium Subtitle / Excerpt */}
-            {excerpt && (
-              <p className="text-lg sm:text-xl text-slate-500 font-normal leading-relaxed mb-7">
-                {excerpt}
-              </p>
-            )}
-
-            {/* Medium Signature Author Byline Bar */}
+            {/* Author Byline Bar */}
             <div className="flex items-center justify-between py-4 border-t border-slate-150">
               <div className="flex items-center gap-3.5">
                 {/* Author Avatar Circle */}
@@ -301,12 +293,8 @@ export const ArticleDetailPage = ({ slug }: ArticleDetailPageProps) => {
 
                 <div className="flex flex-col">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-slate-900 hover:underline cursor-pointer">
+                    <span className="text-sm font-semibold text-slate-900">
                       {authorName}
-                    </span>
-                    <span className="text-xs text-slate-400">·</span>
-                    <span className="text-xs font-medium text-blue-600 hover:underline cursor-pointer">
-                      PacificTravelindo
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-0.5">
